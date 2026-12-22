@@ -435,15 +435,18 @@
   <main class="container">
     <section id="connectView" class="connect-card" style="display:none">
       <h2>Connect Your Hub</h2>
-      <p>Paste your Apps Script URL and Secret Token once—they stay saved privately on this device only.</p>
-      <label class="field-label" for="setupApi">Apps Script Web App URL (/exec)</label>
-      <input id="setupApi" class="field" type="url" placeholder="Paste your Apps Script /exec URL">
-      <label class="field-label" for="setupToken">Secret Token (UUID)</label>
-      <input id="setupToken" class="field" type="text" placeholder="39dc2060-f86f-4f1c-9a65-429efafa1acd">
-      <div class="dlg-actions" style="flex-direction:column">
-        <button class="btn primary" style="width:100%" onclick="saveSetup()">Connect &amp; Load Tasks</button>
-        <button id="shareMagicBtn" class="btn tinted" style="width:100%;display:none" onclick="shareMagicLink()">Share One-Click Link (Grayson / iPad)</button>
-      </div>
+      <p>Paste your Apps Script URL (even with <code>?token=...</code> attached) and tap Connect. Saved privately on this device.</p>
+      <form onsubmit="event.preventDefault(); saveSetup();">
+        <label class="field-label" for="setupApi">Apps Script Web App URL (/exec)</label>
+        <input id="setupApi" class="field" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your Apps Script /exec URL">
+        <label class="field-label" for="setupToken">Secret Token (UUID)</label>
+        <input id="setupToken" class="field" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="39dc2060-f86f-4f1c-9a65-429efafa1acd">
+        <div id="setupErr" style="display:none;color:#FF3B30;font-size:14px;font-weight:500;margin:-4px 0 12px"></div>
+        <div class="dlg-actions" style="flex-direction:column">
+          <button type="submit" class="btn primary" style="width:100%">Connect &amp; Load Tasks</button>
+          <button type="button" id="shareMagicBtn" class="btn tinted" style="width:100%;display:none" onclick="shareMagicLink()">Share One-Click Link (Grayson / iPad)</button>
+        </div>
+      </form>
       <div id="magicLinkBox" style="display:none;margin-top:14px">
         <label class="field-label" for="magicLinkInput">One-Click Magic Link</label>
         <input id="magicLinkInput" class="field" readonly onclick="this.select()">
@@ -498,23 +501,30 @@
     let ownerFilter = 'All';
     let activeTaskId = null;
 
+    const memCreds = { api: '', token: '' };
+    function setStore(k, v) {
+      if (k === 'hub_api') memCreds.api = v;
+      if (k === 'hub_token') memCreds.token = v;
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function getStore(k) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v) return v;
+      } catch (e) {}
+      return k === 'hub_api' ? memCreds.api : memCreds.token;
+    }
+
     // Support both #api=...&token=... (survives iOS Add to Home Screen!) and ?api=...&token=...
     const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
     const queryParams = new URLSearchParams(location.search);
     const urlApi = hashParams.get('api') || queryParams.get('api');
     const urlToken = hashParams.get('token') || queryParams.get('token');
-    if (urlApi) localStorage.setItem('hub_api', urlApi);
-    if (urlToken) localStorage.setItem('hub_token', urlToken);
-    // Keep #hash in Safari so "Add to Home Screen" preserves auto-connect; strip once running as standalone PWA
-    if (window.navigator.standalone && (location.hash || location.search)) {
-      history.replaceState({}, '', location.pathname);
-    }
+    if (urlApi) setStore('hub_api', urlApi);
+    if (urlToken) setStore('hub_token', urlToken);
 
     function getCreds() {
-      return {
-        api: localStorage.getItem('hub_api') || '',
-        token: localStorage.getItem('hub_token') || ''
-      };
+      return { api: getStore('hub_api') || '', token: getStore('hub_token') || '' };
     }
 
     document.getElementById('dateKicker').textContent = new Date().toLocaleDateString('en-US', {
@@ -557,11 +567,39 @@
     }
 
     function saveSetup() {
-      const api = document.getElementById('setupApi').value.trim().split('?')[0];
-      const token = document.getElementById('setupToken').value.trim();
-      if (!api || !token) return;
-      localStorage.setItem('hub_api', api);
-      localStorage.setItem('hub_token', token);
+      const errEl = document.getElementById('setupErr');
+      errEl.style.display = 'none';
+      let rawApi = document.getElementById('setupApi').value.trim();
+      let token = document.getElementById('setupToken').value.trim();
+
+      // Auto-extract token if user pasted the full /exec?token=... URL into the first box
+      if (rawApi.includes('?')) {
+        try {
+          const parsed = new URL(rawApi);
+          const embeddedToken = parsed.searchParams.get('token');
+          if (embeddedToken && !token) {
+            token = embeddedToken;
+            document.getElementById('setupToken').value = token;
+          }
+          rawApi = parsed.origin + parsed.pathname;
+        } catch (e) {
+          rawApi = rawApi.split('?')[0];
+        }
+      }
+
+      if (!rawApi) {
+        errEl.textContent = 'Please paste your Apps Script /exec URL.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!token) {
+        errEl.textContent = 'Please enter your Secret Token (UUID).';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      setStore('hub_api', rawApi);
+      setStore('hub_token', token);
       document.getElementById('connectView').style.display = 'none';
       document.getElementById('mainView').style.display = 'block';
       load();
