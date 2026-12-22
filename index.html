@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -16,10 +16,10 @@
       --bg: #F2F2F7;
       --surface: #FFFFFF;
       --surface-2: #F9F9FB;
-      --glass: rgba(242, 242, 247, 0.82);
+      --glass: rgba(242, 242, 247, 0.84);
       --ink: #000000;
       --ink-2: #3C3C43;
-      --muted: rgba(60, 60, 67, 0.6);
+      --muted: rgba(60, 60, 67, 0.62);
       --sep: rgba(60, 60, 67, 0.12);
       --blue: #007AFF;
       --blue-soft: rgba(0, 122, 255, 0.12);
@@ -36,11 +36,11 @@
         --bg: #000000;
         --surface: #1C1C1E;
         --surface-2: #2C2C2E;
-        --glass: rgba(0, 0, 0, 0.78);
+        --glass: rgba(0, 0, 0, 0.8);
         --ink: #FFFFFF;
         --ink-2: #EBEBF5;
-        --muted: rgba(235, 235, 245, 0.6);
-        --sep: rgba(255, 255, 255, 0.12);
+        --muted: rgba(235, 235, 245, 0.62);
+        --sep: rgba(255, 255, 255, 0.13);
         --blue: #0A84FF;
         --blue-soft: rgba(10, 132, 255, 0.22);
         --green-soft: rgba(48, 209, 88, 0.2);
@@ -58,15 +58,21 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
     }
 
-    html { background: var(--bg); min-height: 100%; }
+    html {
+      background: var(--bg);
+      min-height: 100%;
+      font-size: 17px;
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       min-height: 100dvh;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(44px + env(safe-area-inset-bottom));
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
     }
 
     .topbar {
@@ -77,7 +83,7 @@
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 0.5px solid var(--sep);
-      padding: calc(14px + env(safe-area-inset-top)) 20px 14px;
+      padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
     }
 
     .topbar-inner {
@@ -86,22 +92,22 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .kicker {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     h1 {
       margin: 0;
-      font-size: 32px;
+      font-size: 36px;
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.1;
@@ -112,8 +118,8 @@
     .segmented {
       display: inline-flex;
       background: var(--seg-bg);
-      padding: 2.5px;
-      border-radius: 10px;
+      padding: 3px;
+      border-radius: 11px;
       gap: 2px;
     }
 
@@ -121,22 +127,22 @@
       border: none;
       background: transparent;
       color: var(--ink);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 7.5px;
+      padding: 7px 14px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
     .segmented button.active {
       background: var(--surface);
       font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: var(--surface);
@@ -145,18 +151,30 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 18px;
       cursor: pointer;
     }
     .icon-btn:active { transform: scale(0.94); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
-    .summary-bar { font-size: 13px; color: var(--muted); margin: 0 0 18px 2px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 18px 0; }
+    .summary-bar { font-size: 15px; color: var(--muted); margin: 0 0 18px 2px; }
+
+    .connect-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 24px 22px;
+      max-width: 520px;
+      margin: 24px auto;
+      box-shadow: var(--shadow);
+    }
+    .connect-card h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    .connect-card p { margin: 0 0 18px; font-size: 15px; color: var(--muted); line-height: 1.45; }
+    .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px 2px; text-transform: uppercase; letter-spacing: 0.03em; }
 
     .signoff {
       background: var(--surface);
       border-radius: 22px;
-      padding: 18px 20px;
+      padding: 20px;
       margin-bottom: 22px;
       box-shadow: var(--shadow);
       border: 1.5px solid var(--blue);
@@ -171,8 +189,8 @@
       margin-bottom: 14px;
     }
 
-    .signoff-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
-    .signoff-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .signoff-title { font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+    .signoff-sub { font-size: 15px; color: var(--muted); margin-top: 3px; }
 
     .prop-list { display: flex; flex-direction: column; border-top: 0.5px solid var(--sep); }
     .prop-row {
@@ -180,30 +198,35 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 0;
+      padding: 14px 0;
       border-bottom: 0.5px solid var(--sep);
     }
     .prop-row:last-child { border-bottom: none; padding-bottom: 2px; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 18px;
+    }
 
     .card {
       background: var(--surface);
       border-radius: 22px;
-      padding: 20px;
+      padding: 22px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      min-width: 0;
     }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .pill {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       line-height: 1.2;
     }
@@ -213,11 +236,11 @@
     .owner-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       border: none;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
+      padding: 6px 13px;
+      font-size: 13.5px;
       font-weight: 600;
       line-height: 1.2;
       color: var(--green-ink);
@@ -225,38 +248,39 @@
       cursor: pointer;
     }
     .owner-pill:active { transform: scale(0.95); opacity: 0.8; }
-    .owner-pill .chev { font-size: 10px; opacity: 0.7; }
+    .owner-pill .chev { font-size: 11px; opacity: 0.7; }
 
-    .card-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+    .card-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
 
     .progress-wrap { display: flex; align-items: center; gap: 10px; }
-    .progress-track { flex: 1; height: 5px; background: var(--seg-bg); border-radius: 999px; overflow: hidden; }
+    .progress-track { flex: 1; height: 6px; background: var(--seg-bg); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.25s ease; }
-    .progress-label { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 34px; text-align: right; }
+    .progress-label { font-size: 13.5px; font-weight: 600; color: var(--muted); min-width: 38px; text-align: right; }
 
     .steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
     .steps li {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      padding: 10px 0;
+      gap: 13px;
+      padding: 12px 0;
       border-bottom: 0.5px solid var(--sep);
-      font-size: 15px;
+      font-size: 17px;
       line-height: 1.42;
       cursor: pointer;
+      word-break: break-word;
     }
     .steps li:last-child { border-bottom: none; }
 
     .check-circle {
       appearance: none;
       -webkit-appearance: none;
-      width: 22px;
-      height: 22px;
-      min-width: 22px;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
       border-radius: 50%;
-      border: 1.8px solid var(--muted);
+      border: 2px solid var(--muted);
       background: transparent;
-      margin: 1px 0 0;
+      margin: 0;
       cursor: pointer;
       display: grid;
       place-content: center;
@@ -265,28 +289,28 @@
     .check-circle:checked { background: var(--blue); border-color: var(--blue); }
     .check-circle:checked::after {
       content: "";
-      width: 6px;
-      height: 10px;
+      width: 7px;
+      height: 12px;
       border: solid #fff;
-      border-width: 0 2px 2px 0;
+      border-width: 0 2.4px 2.4px 0;
       transform: rotate(45deg) translate(-1px, -1px);
     }
 
     .step-text.done { color: var(--muted); text-decoration: line-through; }
     .step-text a, .notes-body a, .reply-box a { color: var(--blue); text-decoration: none; font-weight: 500; }
-    .step-text a:hover, .notes-body a:hover, .reply-box a:hover { text-decoration: underline; }
 
     details.notes-box {
       background: var(--surface-2);
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 13.5px;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 15.5px;
       color: var(--ink-2);
       line-height: 1.5;
+      word-break: break-word;
     }
     details.notes-box summary {
       font-weight: 600;
-      font-size: 13px;
+      font-size: 15px;
       color: var(--ink);
       cursor: pointer;
       list-style: none;
@@ -295,52 +319,52 @@
       align-items: center;
     }
     details.notes-box summary::-webkit-details-marker { display: none; }
-    details.notes-box summary::after { content: "›"; font-size: 17px; color: var(--muted); transition: transform 0.16s ease; }
+    details.notes-box summary::after { content: "›"; font-size: 20px; color: var(--muted); transition: transform 0.16s ease; }
     details.notes-box[open] summary::after { transform: rotate(90deg); }
 
     .notes-body {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 0.5px solid var(--sep);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .notes-body p { margin: 0; }
-    .notes-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-    .notes-body li { padding: 0; }
+    .notes-body ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
     .notes-body strong { color: var(--ink); font-weight: 600; }
 
     .reply-box {
       background: var(--blue-soft);
-      border-radius: 14px;
-      padding: 11px 14px;
-      font-size: 13.5px;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 15.5px;
       color: var(--ink);
-      line-height: 1.48;
+      line-height: 1.5;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      word-break: break-word;
     }
     .reply-box p { margin: 0; }
-    .reply-box ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .reply-box ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 
     .flag-badge {
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--orange-ink);
       background: var(--orange-soft);
-      padding: 8px 12px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
     }
 
-    .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .actions { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; }
 
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 13.5px;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -348,37 +372,45 @@
     .btn.secondary { background: var(--seg-bg); color: var(--ink); flex: 1; }
     .btn.tinted { background: var(--blue-soft); color: var(--blue); flex: 1; }
     .btn.primary { background: var(--blue); color: #FFFFFF; }
-    .btn.ghost { background: transparent; color: var(--muted); padding: 6px 10px; }
+    .btn.ghost { background: transparent; color: var(--muted); padding: 8px 12px; }
 
-    dialog {
-      border: none;
-      border-radius: 22px;
-      padding: 22px;
-      max-width: 420px;
-      width: 92%;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.48);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.42);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-    }
-    dialog h3 { margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+    .modal-sheet h3 { margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+
     input.field, textarea, select.full {
       width: 100%;
-      padding: 12px 14px;
+      padding: 13px 14px;
       border: 0.5px solid var(--sep);
       background: var(--surface-2);
       color: var(--ink);
-      border-radius: 12px;
-      font-size: 15px;
-      margin: 10px 0 14px;
+      border-radius: 13px;
+      font-size: 17px;
+      margin: 0 0 14px;
       outline: none;
     }
-    .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-    .empty { text-align: center; color: var(--muted); padding: 48px 20px; font-size: 15px; }
+    .dlg-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 20px; font-size: 17px; }
   </style>
 </head>
 <body>
@@ -395,57 +427,65 @@
           <button onclick="setFilter('Grayson', this)">Grayson</button>
         </div>
         <button class="icon-btn" onclick="load()" aria-label="Refresh" title="Refresh">↻</button>
+        <button class="icon-btn" onclick="showConnect()" aria-label="Settings" title="Connection settings">⚙</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="summary-bar" id="summary">Syncing with your sheet…</div>
-
-    <section id="signoffWrap" class="signoff" style="display:none">
-      <div class="signoff-head">
-        <div>
-          <div class="signoff-title">Thursday Sign-Off</div>
-          <div class="signoff-sub">Tap an assignee to change, skip any item, then approve for next week.</div>
-        </div>
-        <button class="btn primary" onclick="approveAll()">Approve Slate</button>
+    <section id="connectView" class="connect-card" style="display:none">
+      <h2>Connect Your Hub</h2>
+      <p>Paste your Apps Script URL and Secret Token once—they stay saved privately on this device only.</p>
+      <label class="field-label" for="setupApi">Apps Script Web App URL (/exec)</label>
+      <input id="setupApi" class="field" type="url" placeholder="Paste your Apps Script /exec URL">
+      <label class="field-label" for="setupToken">Secret Token (UUID)</label>
+      <input id="setupToken" class="field" type="text" placeholder="39dc2060-f86f-4f1c-9a65-429efafa1acd">
+      <div class="dlg-actions">
+        <button class="btn primary" style="width:100%" onclick="saveSetup()">Connect &amp; Load Tasks</button>
       </div>
-      <div class="prop-list" id="signoffList"></div>
     </section>
 
-    <section class="grid" id="board"></section>
+    <div id="mainView">
+      <div class="summary-bar" id="summary">Syncing with your sheet…</div>
+
+      <section id="signoffWrap" class="signoff" style="display:none">
+        <div class="signoff-head">
+          <div>
+            <div class="signoff-title">Thursday Sign-Off</div>
+            <div class="signoff-sub">Tap an assignee to change, skip any item, then approve for next week.</div>
+          </div>
+          <button class="btn primary" onclick="approveAll()">Approve Slate</button>
+        </div>
+        <div class="prop-list" id="signoffList"></div>
+      </section>
+
+      <section class="grid" id="board"></section>
+    </div>
   </main>
 
-  <!-- One-time connect dialog (keeps secrets out of GitHub!) -->
-  <dialog id="setupDlg">
-    <h3>Connect Your Hub</h3>
-    <div class="signoff-sub">Saved privately on this device only (never stored in the code).</div>
-    <input id="setupApi" class="field" type="url" placeholder="Apps Script /exec URL">
-    <input id="setupToken" class="field" type="text" placeholder="Secret Token (UUID)">
-    <div class="dlg-actions">
-      <button class="btn primary" onclick="saveSetup()">Connect</button>
+  <div id="swapModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('swapModal')">
+    <div class="modal-sheet">
+      <h3>Swap Task</h3>
+      <div class="signoff-sub" style="margin-bottom:14px">Choose a ready item from your Backlog:</div>
+      <select id="backlogSelect" class="full"></select>
+      <div class="dlg-actions">
+        <button class="btn secondary" style="flex:0" onclick="closeModal('swapModal')">Cancel</button>
+        <button class="btn primary" onclick="confirmSwap()">Swap</button>
+      </div>
     </div>
-  </dialog>
+  </div>
 
-  <dialog id="swapDlg">
-    <h3>Swap Task</h3>
-    <div class="signoff-sub">Choose a ready item from your Backlog:</div>
-    <select id="backlogSelect" class="full"></select>
-    <div class="dlg-actions">
-      <button class="btn secondary" style="flex:0" onclick="swapDlg.close()">Cancel</button>
-      <button class="btn primary" onclick="confirmSwap()">Swap</button>
+  <div id="flagModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('flagModal')">
+    <div class="modal-sheet">
+      <h3 id="flagTitle">Flag Question or Change</h3>
+      <div class="signoff-sub" style="margin-bottom:14px">Checked every morning at 9 AM (and Thursdays at 5 PM).</div>
+      <textarea id="flagInput" rows="3" placeholder="e.g., What pilot-hole bit size? or Push this to next week"></textarea>
+      <div class="dlg-actions">
+        <button class="btn ghost" onclick="closeModal('flagModal')">Cancel</button>
+        <button class="btn primary" onclick="submitFlag()">Save Flag</button>
+      </div>
     </div>
-  </dialog>
-
-  <dialog id="flagDlg">
-    <h3 id="flagTitle">Flag Question or Change</h3>
-    <div class="signoff-sub">Checked every morning at 9 AM (and Thursdays at 5 PM).</div>
-    <textarea id="flagInput" rows="3" placeholder="e.g., What pilot-hole bit size? or Push this to next week"></textarea>
-    <div class="dlg-actions">
-      <button class="btn ghost" onclick="flagDlg.close()">Cancel</button>
-      <button class="btn primary" onclick="submitFlag()">Save Flag</button>
-    </div>
-  </dialog>
+  </div>
 
   <script>
     const OWNERS = ['Ashley', 'Grayson', 'Both'];
@@ -453,12 +493,11 @@
     let ownerFilter = 'All';
     let activeTaskId = null;
 
-    // Support URL params (?api=...&token=...) OR saved localStorage
     const params = new URLSearchParams(location.search);
     if (params.get('api')) localStorage.setItem('hub_api', params.get('api'));
     if (params.get('token')) localStorage.setItem('hub_token', params.get('token'));
     if (params.get('api') || params.get('token')) {
-      history.replaceState({}, '', location.pathname); // Clean secret out of address bar
+      history.replaceState({}, '', location.pathname);
     }
 
     function getCreds() {
@@ -472,15 +511,27 @@
       weekday: 'long', month: 'long', day: 'numeric'
     });
 
+    function showConnect() {
+      const { api, token } = getCreds();
+      document.getElementById('setupApi').value = api;
+      document.getElementById('setupToken').value = token;
+      document.getElementById('connectView').style.display = 'block';
+      document.getElementById('mainView').style.display = 'none';
+    }
+
     function saveSetup() {
       const api = document.getElementById('setupApi').value.trim().split('?')[0];
       const token = document.getElementById('setupToken').value.trim();
       if (!api || !token) return;
       localStorage.setItem('hub_api', api);
       localStorage.setItem('hub_token', token);
-      setupDlg.close();
+      document.getElementById('connectView').style.display = 'none';
+      document.getElementById('mainView').style.display = 'block';
       load();
     }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     async function apiGet() {
       const { api, token } = getCreds();
@@ -490,7 +541,6 @@
       return json.board;
     }
 
-    // Uses text/plain to avoid CORS preflight with Google Apps Script
     async function apiPost(payload) {
       const { api, token } = getCreds();
       const res = await fetch(api, {
@@ -506,15 +556,16 @@
     async function load() {
       const { api, token } = getCreds();
       if (!api || !token) {
-        document.getElementById('summary').textContent = 'Connect your Apps Script URL and token to start.';
-        setupDlg.showModal();
+        showConnect();
         return;
       }
+      document.getElementById('connectView').style.display = 'none';
+      document.getElementById('mainView').style.display = 'block';
       try {
         document.getElementById('summary').textContent = 'Syncing…';
         render(await apiGet());
       } catch (e) {
-        document.getElementById('summary').textContent = 'Sync error: ' + e.message;
+        document.getElementById('summary').textContent = 'Sync error: ' + e.message + ' (tap ⚙ to check URL/token)';
       }
     }
 
@@ -553,20 +604,20 @@
 
     function formatNotes(raw) {
       const lines = String(raw || '').split('\n').map(l => l.trim());
-      let html = '';
+      let out = '';
       let inList = false;
       lines.forEach(line => {
-        if (!line) { if (inList) { html += '</ul>'; inList = false; } return; }
+        if (!line) { if (inList) { out += '</ul>'; inList = false; } return; }
         if (/^[-•]\s+/.test(line)) {
-          if (!inList) { html += '<ul>'; inList = true; }
-          html += `<li>${formatInline(line.replace(/^[-•]\s+/, ''))}</li>`;
+          if (!inList) { out += '<ul>'; inList = true; }
+          out += `<li>${formatInline(line.replace(/^[-•]\s+/, ''))}</li>`;
         } else {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += `<p>${formatInline(line)}</p>`;
+          if (inList) { out += '</ul>'; inList = false; }
+          out += `<p>${formatInline(line)}</p>`;
         }
       });
-      if (inList) html += '</ul>';
-      return html;
+      if (inList) out += '</ul>';
+      return out;
     }
 
     function splitNotesAndReplies(raw) {
@@ -589,8 +640,8 @@
         sl.innerHTML = data.proposed.map(p => `
           <div class="prop-row">
             <div>
-              <div style="font-weight:600;font-size:15px">${escapeHtml(p.title)}</div>
-              <div class="badges" style="margin-top:6px">
+              <div style="font-weight:600;font-size:17px">${escapeHtml(p.title)}</div>
+              <div class="badges" style="margin-top:8px">
                 ${ownerButtonHtml(p)}
                 ${p.effort ? `<span class="pill effort">${escapeHtml(p.effort)}</span>` : ''}
               </div>
@@ -662,24 +713,24 @@
       activeTaskId = taskId;
       const sel = document.getElementById('backlogSelect');
       sel.innerHTML = state.backlog.map(b => `<option value="${b.id}">${escapeHtml(b.title)} (${escapeHtml(b.owner)} · ${escapeHtml(b.effort || 'TBD')})</option>`).join('');
-      swapDlg.showModal();
+      openModal('swapModal');
     }
     async function confirmSwap() {
       const newId = document.getElementById('backlogSelect').value;
       if (!newId) return;
-      swapDlg.close();
+      closeModal('swapModal');
       render(await apiPost({ action: 'swapTask', oldTaskId: activeTaskId, newTaskId: newId }));
     }
     function openFlag(taskId, title) {
       activeTaskId = taskId;
       document.getElementById('flagTitle').textContent = title;
       document.getElementById('flagInput').value = '';
-      flagDlg.showModal();
+      openModal('flagModal');
     }
     async function submitFlag() {
       const q = document.getElementById('flagInput').value.trim();
       if (!q) return;
-      flagDlg.close();
+      closeModal('flagModal');
       render(await apiPost({ action: 'flagQuestion', taskId: activeTaskId, question: q }));
     }
     function escapeHtml(str) {
