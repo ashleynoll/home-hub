@@ -440,8 +440,13 @@
       <input id="setupApi" class="field" type="url" placeholder="Paste your Apps Script /exec URL">
       <label class="field-label" for="setupToken">Secret Token (UUID)</label>
       <input id="setupToken" class="field" type="text" placeholder="39dc2060-f86f-4f1c-9a65-429efafa1acd">
-      <div class="dlg-actions">
+      <div class="dlg-actions" style="flex-direction:column">
         <button class="btn primary" style="width:100%" onclick="saveSetup()">Connect &amp; Load Tasks</button>
+        <button id="shareMagicBtn" class="btn tinted" style="width:100%;display:none" onclick="shareMagicLink()">Share One-Click Link (Grayson / iPad)</button>
+      </div>
+      <div id="magicLinkBox" style="display:none;margin-top:14px">
+        <label class="field-label" for="magicLinkInput">One-Click Magic Link</label>
+        <input id="magicLinkInput" class="field" readonly onclick="this.select()">
       </div>
     </section>
 
@@ -493,10 +498,15 @@
     let ownerFilter = 'All';
     let activeTaskId = null;
 
-    const params = new URLSearchParams(location.search);
-    if (params.get('api')) localStorage.setItem('hub_api', params.get('api'));
-    if (params.get('token')) localStorage.setItem('hub_token', params.get('token'));
-    if (params.get('api') || params.get('token')) {
+    // Support both #api=...&token=... (survives iOS Add to Home Screen!) and ?api=...&token=...
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(location.search);
+    const urlApi = hashParams.get('api') || queryParams.get('api');
+    const urlToken = hashParams.get('token') || queryParams.get('token');
+    if (urlApi) localStorage.setItem('hub_api', urlApi);
+    if (urlToken) localStorage.setItem('hub_token', urlToken);
+    // Keep #hash in Safari so "Add to Home Screen" preserves auto-connect; strip once running as standalone PWA
+    if (window.navigator.standalone && (location.hash || location.search)) {
       history.replaceState({}, '', location.pathname);
     }
 
@@ -511,12 +521,39 @@
       weekday: 'long', month: 'long', day: 'numeric'
     });
 
+    function buildMagicLink() {
+      const api = document.getElementById('setupApi').value.trim().split('?')[0] || getCreds().api;
+      const token = document.getElementById('setupToken').value.trim() || getCreds().token;
+      if (!api || !token) return '';
+      const base = location.origin + location.pathname;
+      return `${base}#api=${encodeURIComponent(api)}&token=${encodeURIComponent(token)}`;
+    }
+
     function showConnect() {
       const { api, token } = getCreds();
       document.getElementById('setupApi').value = api;
       document.getElementById('setupToken').value = token;
+      document.getElementById('shareMagicBtn').style.display = (api && token) ? 'block' : 'none';
+      document.getElementById('magicLinkBox').style.display = 'none';
       document.getElementById('connectView').style.display = 'block';
       document.getElementById('mainView').style.display = 'none';
+    }
+
+    async function shareMagicLink() {
+      const link = buildMagicLink();
+      if (!link) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '2027 Home Hub', text: 'Open in Safari, then Share -> Add to Home Screen:', url: link });
+          return;
+        } catch (e) {}
+      }
+      const box = document.getElementById('magicLinkBox');
+      const inp = document.getElementById('magicLinkInput');
+      inp.value = link;
+      box.style.display = 'block';
+      inp.focus();
+      inp.select();
     }
 
     function saveSetup() {
