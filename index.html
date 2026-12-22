@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Home Hub">
+  <title>Home Hub</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -21,7 +23,6 @@
       --sep: rgba(60, 60, 67, 0.12);
       --blue: #007AFF;
       --blue-soft: rgba(0, 122, 255, 0.12);
-      --green: #34C759;
       --green-soft: rgba(52, 199, 89, 0.14);
       --green-ink: #1E7E34;
       --orange-soft: rgba(255, 149, 0, 0.14);
@@ -42,7 +43,6 @@
         --sep: rgba(255, 255, 255, 0.12);
         --blue: #0A84FF;
         --blue-soft: rgba(10, 132, 255, 0.22);
-        --green: #30D158;
         --green-soft: rgba(48, 209, 88, 0.2);
         --green-ink: #5CE07E;
         --orange-soft: rgba(255, 159, 10, 0.2);
@@ -366,7 +366,7 @@
       backdrop-filter: blur(6px);
     }
     dialog h3 { margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
-    textarea, select.full {
+    input.field, textarea, select.full {
       width: 100%;
       padding: 12px 14px;
       border: 0.5px solid var(--sep);
@@ -374,19 +374,10 @@
       color: var(--ink);
       border-radius: 12px;
       font-size: 15px;
-      margin: 12px 0 14px;
+      margin: 10px 0 14px;
       outline: none;
     }
     .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-    .ans {
-      white-space: pre-wrap;
-      font-size: 14px;
-      line-height: 1.5;
-      background: var(--surface-2);
-      padding: 12px 14px;
-      border-radius: 14px;
-      margin-top: 12px;
-    }
     .empty { text-align: center; color: var(--muted); padding: 48px 20px; font-size: 15px; }
   </style>
 </head>
@@ -425,6 +416,17 @@
     <section class="grid" id="board"></section>
   </main>
 
+  <!-- One-time connect dialog (keeps secrets out of GitHub!) -->
+  <dialog id="setupDlg">
+    <h3>Connect Your Hub</h3>
+    <div class="signoff-sub">Saved privately on this device only (never stored in the code).</div>
+    <input id="setupApi" class="field" type="url" placeholder="Apps Script /exec URL">
+    <input id="setupToken" class="field" type="text" placeholder="Secret Token (UUID)">
+    <div class="dlg-actions">
+      <button class="btn primary" onclick="saveSetup()">Connect</button>
+    </div>
+  </dialog>
+
   <dialog id="swapDlg">
     <h3>Swap Task</h3>
     <div class="signoff-sub">Choose a ready item from your Backlog:</div>
@@ -435,30 +437,86 @@
     </div>
   </dialog>
 
-  <dialog id="askDlg">
-    <h3 id="askTitle">Question or Change</h3>
-    <div class="signoff-sub">Flag for the daily AI check<? if (hasGemini) { ?> or ask right now (saves reply to the card)<? } ?>.</div>
-    <textarea id="askInput" rows="3" placeholder="e.g., What pilot-hole bit size? or Push this to next week"></textarea>
+  <dialog id="flagDlg">
+    <h3 id="flagTitle">Flag Question or Change</h3>
+    <div class="signoff-sub">Checked every morning at 9 AM (and Thursdays at 5 PM).</div>
+    <textarea id="flagInput" rows="3" placeholder="e.g., What pilot-hole bit size? or Push this to next week"></textarea>
     <div class="dlg-actions">
-      <button class="btn ghost" onclick="askDlg.close()">Close</button>
-      <button class="btn secondary" style="flex:0" onclick="submitFlag()">Flag for AI Check</button>
-      <? if (hasGemini) { ?>
-        <button class="btn primary" onclick="submitAsk()">Ask Now</button>
-      <? } ?>
+      <button class="btn ghost" onclick="flagDlg.close()">Cancel</button>
+      <button class="btn primary" onclick="submitFlag()">Save Flag</button>
     </div>
-    <div id="askAnswer" class="ans" style="display:none"></div>
   </dialog>
 
   <script>
-    const TOKEN = "<?= token ?>";
     const OWNERS = ['Ashley', 'Grayson', 'Both'];
     let state = { proposed: [], thisWeek: [], backlog: [], doneCount: 0 };
     let ownerFilter = 'All';
     let activeTaskId = null;
 
+    // Support URL params (?api=...&token=...) OR saved localStorage
+    const params = new URLSearchParams(location.search);
+    if (params.get('api')) localStorage.setItem('hub_api', params.get('api'));
+    if (params.get('token')) localStorage.setItem('hub_token', params.get('token'));
+    if (params.get('api') || params.get('token')) {
+      history.replaceState({}, '', location.pathname); // Clean secret out of address bar
+    }
+
+    function getCreds() {
+      return {
+        api: localStorage.getItem('hub_api') || '',
+        token: localStorage.getItem('hub_token') || ''
+      };
+    }
+
     document.getElementById('dateKicker').textContent = new Date().toLocaleDateString('en-US', {
       weekday: 'long', month: 'long', day: 'numeric'
     });
+
+    function saveSetup() {
+      const api = document.getElementById('setupApi').value.trim().split('?')[0];
+      const token = document.getElementById('setupToken').value.trim();
+      if (!api || !token) return;
+      localStorage.setItem('hub_api', api);
+      localStorage.setItem('hub_token', token);
+      setupDlg.close();
+      load();
+    }
+
+    async function apiGet() {
+      const { api, token } = getCreds();
+      const res = await fetch(`${api}?token=${encodeURIComponent(token)}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Failed to load');
+      return json.board;
+    }
+
+    // Uses text/plain to avoid CORS preflight with Google Apps Script
+    async function apiPost(payload) {
+      const { api, token } = getCreds();
+      const res = await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Action failed');
+      return json.board;
+    }
+
+    async function load() {
+      const { api, token } = getCreds();
+      if (!api || !token) {
+        document.getElementById('summary').textContent = 'Connect your Apps Script URL and token to start.';
+        setupDlg.showModal();
+        return;
+      }
+      try {
+        document.getElementById('summary').textContent = 'Syncing…';
+        render(await apiGet());
+      } catch (e) {
+        document.getElementById('summary').textContent = 'Sync error: ' + e.message;
+      }
+    }
 
     function setFilter(who, btn) {
       ownerFilter = who;
@@ -467,20 +525,15 @@
       render(state);
     }
 
-    function load() {
-      google.script.run.withSuccessHandler(render).getBoardData(TOKEN);
-    }
-
     function ownerButtonHtml(t) {
       return `<button type="button" class="owner-pill" title="Tap to reassign" onclick="cycleOwner('${t.id}', '${escapeHtml(t.owner)}')">
         <span>${escapeHtml(t.owner)}</span><span class="chev">⇄</span>
       </button>`;
     }
 
-    function cycleOwner(taskId, currentOwner) {
-      const idx = OWNERS.indexOf(currentOwner);
-      const next = OWNERS[(idx + 1) % OWNERS.length];
-      google.script.run.withSuccessHandler(render).reassignTask(TOKEN, taskId, next);
+    async function cycleOwner(taskId, currentOwner) {
+      const next = OWNERS[(OWNERS.indexOf(currentOwner) + 1) % OWNERS.length];
+      render(await apiPost({ action: 'reassignTask', taskId, newOwner: next }));
     }
 
     function matchesFilter(t) {
@@ -520,10 +573,7 @@
       const text = String(raw || '');
       const idx = text.indexOf('**Q:**');
       if (idx === -1) return { baseNotes: text.trim(), qaText: '' };
-      return {
-        baseNotes: text.slice(0, idx).trim(),
-        qaText: text.slice(idx).trim()
-      };
+      return { baseNotes: text.slice(0, idx).trim(), qaText: text.slice(idx).trim() };
     }
 
     function render(data) {
@@ -593,67 +643,45 @@
           ${t.flag ? `<div class="flag-badge">Flagged: ${escapeHtml(t.flag)}</div>` : ''}
           <div class="actions">
             <button class="btn secondary" onclick="openSwap('${t.id}')">Swap</button>
-            <button class="btn tinted" onclick="openAsk('${t.id}', '${escapeHtml(t.title)}')">Ask / Flag</button>
+            <button class="btn tinted" onclick="openFlag('${t.id}', '${escapeHtml(t.title)}')">Flag Question</button>
           </div>`;
         board.appendChild(card);
       });
     }
 
-    function onToggle(taskId, stepIdx, checked) {
-      google.script.run.withSuccessHandler(render).toggleStep(TOKEN, taskId, stepIdx, checked);
+    async function onToggle(taskId, stepIdx, checked) {
+      render(await apiPost({ action: 'toggleStep', taskId, stepIndex: stepIdx, checked }));
     }
-
-    function approveAll() {
-      google.script.run.withSuccessHandler(render).approveProposedSlate(TOKEN);
+    async function approveAll() {
+      render(await apiPost({ action: 'approveProposedSlate' }));
     }
-
-    function onSkipProposed(taskId) {
-      google.script.run.withSuccessHandler(render).skipProposedTask(TOKEN, taskId);
+    async function onSkipProposed(taskId) {
+      render(await apiPost({ action: 'skipProposedTask', taskId }));
     }
-
     function openSwap(taskId) {
       activeTaskId = taskId;
       const sel = document.getElementById('backlogSelect');
       sel.innerHTML = state.backlog.map(b => `<option value="${b.id}">${escapeHtml(b.title)} (${escapeHtml(b.owner)} · ${escapeHtml(b.effort || 'TBD')})</option>`).join('');
       swapDlg.showModal();
     }
-
-    function confirmSwap() {
+    async function confirmSwap() {
       const newId = document.getElementById('backlogSelect').value;
       if (!newId) return;
       swapDlg.close();
-      google.script.run.withSuccessHandler(render).swapTask(TOKEN, activeTaskId, newId);
+      render(await apiPost({ action: 'swapTask', oldTaskId: activeTaskId, newTaskId: newId }));
     }
-
-    function openAsk(taskId, title) {
+    function openFlag(taskId, title) {
       activeTaskId = taskId;
-      document.getElementById('askTitle').textContent = title;
-      document.getElementById('askInput').value = '';
-      const ans = document.getElementById('askAnswer');
-      ans.style.display = 'none';
-      ans.textContent = '';
-      askDlg.showModal();
+      document.getElementById('flagTitle').textContent = title;
+      document.getElementById('flagInput').value = '';
+      flagDlg.showModal();
     }
-
-    function submitFlag() {
-      const q = document.getElementById('askInput').value.trim();
+    async function submitFlag() {
+      const q = document.getElementById('flagInput').value.trim();
       if (!q) return;
-      askDlg.close();
-      google.script.run.withSuccessHandler(render).flagQuestion(TOKEN, activeTaskId, q);
+      flagDlg.close();
+      render(await apiPost({ action: 'flagQuestion', taskId: activeTaskId, question: q }));
     }
-
-    function submitAsk() {
-      const q = document.getElementById('askInput').value.trim();
-      if (!q) return;
-      const ans = document.getElementById('askAnswer');
-      ans.style.display = 'block';
-      ans.textContent = 'Thinking…';
-      google.script.run.withSuccessHandler(res => {
-        ans.textContent = res.answer || 'Saved to card.';
-        if (res.board) render(res.board);
-      }).askGemini(TOKEN, activeTaskId, q);
-    }
-
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
